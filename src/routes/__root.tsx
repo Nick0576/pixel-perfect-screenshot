@@ -81,14 +81,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "LOVE CONTINUATION" },
+      {
+        name: "description",
+        content:
+          "A gentle space to heal, reflect, and continue — private journal, daily love prompts, love recovery, and a supportive community.",
+      },
+      { name: "author", content: "Love Continuation" },
+      { property: "og:title", content: "LOVE CONTINUATION" },
+      {
+        property: "og:description",
+        content: "A gentle space to heal, reflect, and continue — at your own pace.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {

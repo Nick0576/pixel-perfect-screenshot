@@ -1,24 +1,45 @@
-# Pixel-Perfect Screenshot
+# LOVE CONTINUATION
 
-Implement exactly the screenshot and nothing else
+A gentle space to heal, reflect, and continue — at your own pace.
 
-This project was built with [Lovable](https://lovable.dev).
+Love Continuation is a warm, pastel-toned web app for anyone moving through heartbreak,
+change, or a new chapter. It blends private self-reflection tools with a supportive
+community, so you can feel less alone while you rebuild.
 
-## Build with Lovable
+## What's inside
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/09d25052-eb54-4228-b551-33125a4c60ea).
+- **Home dashboard** — a personal greeting, a daily encouragement, today's love prompt,
+  a one-tap emotional check-in, and quick access to everything else.
+- **Discover / Community** — a shared feed where you can post a kind word, a small win,
+  or a question, and heart the posts that resonate.
+- **Create** — share with the community (your private journal stays private).
+- **Love Journey** — a progress dashboard built only from what you actually save:
+  journal entries, prompts answered, rituals completed, day streak, milestones, and
+  recent activity.
+- **Profile** — edit your display name and bio, sign out, or delete your account.
+- **Private journal** — create, search, and delete entries. Stored privately and never
+  posted to the feed.
+- **Daily love prompts** — one gentle question a day, with a revisitable history.
+- **Love recovery** — seven categories of small, self-directed rituals with progress tracking.
+- **Bottom navigation** — Home, Discover, Create, Love Journey, Profile.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## A gentle note
+
+Love Continuation offers self-reflection tools. It is **not** medical advice or therapy.
+If you are in crisis or struggling to cope, please reach out to a qualified professional
+or a local support line.
+
+## Tech
+
+Built with TanStack Start, React 19, Vite, Tailwind CSS v4, and Supabase (authentication).
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js and npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
 npm i
 npm run dev
 ```
+
+Push to `main` and your changes sync back into Lovable, ready for your next prompt.
