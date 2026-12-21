@@ -1,0 +1,90 @@
+{
+  "source": "code-archive",
+  "source_name": "postly-love-mode-main.zip",
+  "capabilities": [
+    {
+      "capability": "application code and routes",
+      "source": "TanStack Start Postly source archive",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Import compatible app code, preserve source capabilities, and rebrand for Love Continuation."
+    },
+    {
+      "capability": "database schema",
+      "source": "Supabase migration files in the archive",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Create a fresh Lovable Cloud schema from audited current requirements; do not replay unsafe historical policy migrations."
+    },
+    {
+      "capability": "application records",
+      "source": "Original Supabase project; no record export was attached",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "After the preview, request sanitized per-table CSV or JSON exports; import only after review."
+    },
+    {
+      "capability": "auth identities and profiles",
+      "source": "Supabase Auth and public.profiles; no user export was attached",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Implement Lovable Cloud auth and profile mapping after the profile-data confirmation; request identity/profile export after preview."
+    },
+    {
+      "capability": "authorization and privacy",
+      "source": "Historical RLS migrations with later policy changes",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Use least-privilege policies for private journals, check-ins, profiles, and public community content; verify cross-user isolation."
+    },
+    {
+      "capability": "uploaded and bundled media",
+      "source": "User-provided heart icon and eight bundled chat background images",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Store app-served media as Lovable Assets; retain a real local favicon and prepare install icons."
+    },
+    {
+      "capability": "external providers and links",
+      "source": "YouTube embeds, Klipy GIF search, and existing outbound links",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Retain compatible features and check provider requirements and required secrets before live verification."
+    },
+    {
+      "capability": "public endpoints and callbacks",
+      "source": "Source route and integration code",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Finish endpoint and callback inspection while adapting source routes; retain any external callers."
+    },
+    {
+      "capability": "webhooks and scheduled jobs",
+      "source": "Source archive",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Verify whether any live callbacks or schedules exist before marking this capability complete."
+    },
+    {
+      "capability": "secrets and configuration",
+      "source": "Source code plus excluded .env file",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Never copy the source .env; configure only required provider secrets through the secure settings flow."
+    },
+    {
+      "capability": "cutover and original app isolation",
+      "source": "Separate Love Continuation project built from the Postly source archive",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Use a new Love Continuation Cloud backend and leave the original Postly app and database untouched."
+    },
+    {
+      "capability": "verification",
+      "source": "New Love Continuation preview",
+      "outcome": "verify",
+      "status": "pending",
+      "next_action": "Test sign-in, private journal boundaries, community posting, account deletion, and mobile/desktop layouts; existing data transfer waits on exports."
+    }
+  ]
+}
