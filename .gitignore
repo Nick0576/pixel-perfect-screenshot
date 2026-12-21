@@ -1,0 +1,15 @@
+# Gradle
+.gradle/
+build/
+
+# Local config (contains Supabase credentials)
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Kotlin
+.kotlin/
+*.kotlin_module
