@@ -40,9 +40,52 @@ export type Store = {
   prompts: PromptAnswer[];
   checkins: Checkin[];
   recovery: RecoveryLog;
+  points: number;
+  celebration: string;
 };
 
 export const MOODS = ["Grateful", "Hopeful", "Calm", "Restless", "Heavy", "Numb"] as const;
+
+// Love points awarded for sharing a post with the community.
+export const LOVE_POINTS_PER_POST = 10;
+
+export type CelebrationOption = {
+  id: string;
+  label: string;
+  kind: "builtin" | "gif";
+  url?: string;
+};
+
+// The celebration the user picks in Settings, shown on screen when a new post is made.
+export const CELEBRATION_OPTIONS: CelebrationOption[] = [
+  { id: "hearts", label: "Hearts burst", kind: "builtin" },
+  { id: "confetti", label: "Confetti pop", kind: "builtin" },
+  { id: "sparkles", label: "Sparkle shine", kind: "builtin" },
+  { id: "love-rain", label: "Love rain", kind: "builtin" },
+  {
+    id: "gif-hearts",
+    label: "GIF · floating hearts",
+    kind: "gif",
+    url: "https://media.giphy.com/media/26tPplGWjN0xLybiU/giphy.gif",
+  },
+  {
+    id: "gif-celebrate",
+    label: "GIF · celebrate",
+    kind: "gif",
+    url: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif",
+  },
+];
+
+export const DEFAULT_CELEBRATION = "hearts";
+
+export function celebrationById(id: string): CelebrationOption {
+  const preset = CELEBRATION_OPTIONS.find((option) => option.id === id);
+  if (preset) return preset;
+  if (/^https?:\/\//i.test(id)) {
+    return { id, label: "Custom GIF", kind: "gif", url: id };
+  }
+  return CELEBRATION_OPTIONS[0]!;
+}
 
 export const ENCOURAGEMENTS: string[] = [
   "You are allowed to move forward without guilt.",
@@ -165,7 +208,18 @@ export const RECOVERY_CATEGORIES: RecoveryCategory[] = [
   },
 ];
 
-export const EMPTY_STORE: Store = { journal: [], prompts: [], checkins: [], recovery: {} };
+export function emptyStore(): Store {
+  return {
+    journal: [],
+    prompts: [],
+    checkins: [],
+    recovery: {},
+    points: 0,
+    celebration: DEFAULT_CELEBRATION,
+  };
+}
+
+export const EMPTY_STORE: Store = emptyStore();
 
 export function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -194,10 +248,6 @@ export function allActivityIds(): string[] {
   return RECOVERY_CATEGORIES.flatMap((c) => c.activities.map((a) => a.id));
 }
 
-export function emptyStore(): Store {
-  return { journal: [], prompts: [], checkins: [], recovery: {} };
-}
-
 function keyFor(userId: string): string {
   return `love-continuation:${userId}`;
 }
@@ -214,6 +264,9 @@ export function loadStore(userId: string): Store {
       checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
       recovery:
         parsed.recovery && typeof parsed.recovery === "object" ? (parsed.recovery as RecoveryLog) : {},
+      points: typeof parsed.points === "number" ? parsed.points : 0,
+      celebration:
+        typeof parsed.celebration === "string" ? parsed.celebration : DEFAULT_CELEBRATION,
     };
   } catch {
     return emptyStore();

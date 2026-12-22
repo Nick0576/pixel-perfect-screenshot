@@ -156,3 +156,90 @@
     color: var(--color-foreground);
   }
 }
+
+/* Love Continuation — post celebration animations */
+@keyframes lc-heart-float {
+  0% {
+    transform: translateY(10vh) scale(0.7) rotate(-8deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-115vh) scale(1.25) rotate(10deg);
+    opacity: 0;
+  }
+}
+
+@keyframes lc-confetti-fall {
+  0% {
+    transform: translateY(-15vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(115vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@keyframes lc-sparkle {
+  0%,
+  100% {
+    transform: scale(0.5);
+    opacity: 0.15;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+@keyframes lc-pop-in {
+  0% {
+    transform: scale(0.35) translateY(14px);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes lc-badge-pop {
+  0% {
+    transform: translateY(10px) scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.lc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lc-particle {
+  position: absolute;
+  bottom: -8vh;
+  will-change: transform, opacity;
+}
+
+.lc-pop {
+  animation: lc-pop-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.lc-badge {
+  animation: lc-badge-pop 0.35s ease-out both;
+}
+

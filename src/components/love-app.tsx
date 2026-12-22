@@ -1,13 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
+  ChevronLeft,
   Compass,
+  Gift,
   Heart,
   Home,
   LogOut,
   PenLine,
+  Play,
   Plus,
   Search,
+  Settings,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -22,10 +26,13 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/lib/use-auth";
 import {
+  CELEBRATION_OPTIONS,
   ENCOURAGEMENTS,
+  LOVE_POINTS_PER_POST,
   MOODS,
   RECOVERY_CATEGORIES,
   allActivityIds,
+  celebrationById,
   clearStore,
   computeStreak,
   emptyStore,
@@ -35,6 +42,7 @@ import {
   saveStore,
   todayKey,
   uid,
+  type CelebrationOption,
   type JournalEntry,
   type Store,
 } from "@/lib/love-store";
@@ -44,7 +52,7 @@ import { supabase } from "@/integrations/supabase/client";
 const db = supabase as any;
 
 type Tab = "home" | "discover" | "create" | "journey" | "profile";
-type View = Tab | "journal" | "prompts" | "recovery";
+type View = Tab | "journal" | "prompts" | "recovery" | "settings";
 
 type Post = {
   id: string;
@@ -97,6 +105,30 @@ export default function LoveApp() {
     [auth.userId],
   );
 
+  const [celebrating, setCelebrating] = useState(false);
+  const celebrateTimer = useRef<number | null>(null);
+
+  const celebrate = useCallback(() => {
+    if (celebrateTimer.current) window.clearTimeout(celebrateTimer.current);
+    setCelebrating(false);
+    window.setTimeout(() => setCelebrating(true), 20);
+    celebrateTimer.current = window.setTimeout(() => setCelebrating(false), 3200);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (celebrateTimer.current) window.clearTimeout(celebrateTimer.current);
+    },
+    [],
+  );
+
+  // Award love points and play the chosen celebration whenever a new post is made.
+  const handlePosted = useCallback(() => {
+    update({ ...model, points: (model.points || 0) + LOVE_POINTS_PER_POST });
+    celebrate();
+    setView("discover");
+  }, [model, update, celebrate]);
+
   const stats = useMemo(() => {
     const activityDates = Object.values(model.recovery).flat();
     const dates = [
@@ -113,6 +145,7 @@ export default function LoveApp() {
       activityCount: completedActivities,
       totalActivities: allActivityIds().length,
       streak: computeStreak(dates),
+      points: model.points || 0,
       promptToday: model.prompts.find((answer) => answer.date === todayKey()) ?? null,
       checkinToday: model.checkins.find((checkin) => checkin.date === todayKey()) ?? null,
     };
@@ -133,7 +166,12 @@ export default function LoveApp() {
     return <AuthPanel />;
   }
 
-  const activeTab: Tab = view === "journal" || view === "prompts" || view === "recovery" ? "home" : view;
+  const activeTab: Tab =
+    view === "journal" || view === "prompts" || view === "recovery"
+      ? "home"
+      : view === "settings"
+        ? "profile"
+        : view;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-rose-50 via-background to-violet-50 pb-24">
@@ -169,7 +207,7 @@ export default function LoveApp() {
 
         {view === "discover" && <DiscoverView userId={auth.userId} onGoCreate={() => setView("create")} />}
 
-        {view === "create" && <CreateView userId={auth.userId} onDone={() => setView("discover")} />}
+        {view === "create" && <CreateView userId={auth.userId} onPosted={handlePosted} />}
 
         {view === "journey" && <JourneyView stats={stats} model={model} />}
 
@@ -194,9 +232,19 @@ export default function LoveApp() {
             profile={auth.profile}
             stats={stats}
             onSaved={() => auth.refreshProfile()}
+            onOpenSettings={() => setView("settings")}
             onDeleted={() => {
               if (auth.userId) clearStore(auth.userId);
             }}
+          />
+        )}
+
+        {view === "settings" && (
+          <SettingsView
+            celebration={model.celebration}
+            onChange={(celebration) => update({ ...model, celebration })}
+            onPreview={celebrate}
+            onBack={() => setView("profile")}
           />
         )}
       </main>
@@ -223,6 +271,8 @@ export default function LoveApp() {
           })}
         </div>
       </nav>
+
+      {celebrating && <CelebrationOverlay option={celebrationById(model.celebration)} />}
     </div>
   );
 }
@@ -329,6 +379,7 @@ type Stats = {
   activityCount: number;
   totalActivities: number;
   streak: number;
+  points: number;
   promptToday: { text: string } | null;
   checkinToday: { mood: string } | null;
 };
@@ -354,6 +405,9 @@ function HomeView({
         <p className="text-sm/relaxed opacity-90">{greeting()},</p>
         <h1 className="text-2xl font-semibold">{name}</h1>
         <p className="mt-2 text-sm/relaxed opacity-90">{encouragement}</p>
+        <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-sm font-medium">
+          <Gift className="h-4 w-4" /> {stats.points} love points
+        </div>
       </div>
 
       <Card>
@@ -571,7 +625,7 @@ function DiscoverView({ userId, onGoCreate }: { userId: string; onGoCreate: () =
   );
 }
 
-function CreateView({ userId, onDone }: { userId: string; onDone: () => void }) {
+function CreateView({ userId, onPosted }: { userId: string; onPosted: () => void }) {
   const [content, setContent] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -588,7 +642,7 @@ function CreateView({ userId, onDone }: { userId: string; onDone: () => void }) 
       const { error } = await db.from("posts").insert({ user_id: userId, content: body });
       if (error) throw error;
       setContent("");
-      onDone();
+      onPosted();
     } catch {
       setMessage("Could not reach the community right now. Please try again in a moment.");
     } finally {
@@ -602,6 +656,9 @@ function CreateView({ userId, onDone }: { userId: string; onDone: () => void }) 
         <h1 className="text-xl font-semibold">Share with the community</h1>
         <p className="text-sm text-muted-foreground">
           A kind word, a small win, a question. Your private journal stays private.
+        </p>
+        <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+          <Gift className="h-4 w-4" /> Earn {LOVE_POINTS_PER_POST} love points for every post
         </p>
       </div>
       <Card>
@@ -975,6 +1032,7 @@ function JourneyView({ stats, model }: { stats: Stats; model: Store }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
+        <StatCard label="Love points" value={stats.points} />
         <StatCard label="Journal entries" value={stats.journalCount} />
         <StatCard label="Prompts answered" value={stats.promptCount} />
         <StatCard label="Rituals completed" value={stats.activityCount} />
@@ -1052,12 +1110,14 @@ function ProfileView({
   profile,
   stats,
   onSaved,
+  onOpenSettings,
   onDeleted,
 }: {
   email: string | null;
   profile: { id: string; username: string; display_name: string; bio: string; avatar_url: string | null } | null;
   stats: Stats;
   onSaved: () => void;
+  onOpenSettings: () => void;
   onDeleted: () => void;
 }) {
   const [displayName, setDisplayName] = useState(profile?.display_name ?? "");
@@ -1130,12 +1190,16 @@ function ProfileView({
       </Card>
 
       <div className="grid grid-cols-2 gap-3">
+        <StatCard label="Love points" value={stats.points} />
         <StatCard label="Journal entries" value={stats.journalCount} />
         <StatCard label="Day streak" value={stats.streak} />
       </div>
 
       <Card>
         <CardContent className="flex flex-col gap-2 p-4">
+          <Button variant="outline" onClick={onOpenSettings}>
+            <Settings className="h-4 w-4" /> Celebration &amp; settings
+          </Button>
           <Button variant="outline" onClick={signOut}>
             <LogOut className="h-4 w-4" /> Sign out
           </Button>
@@ -1148,6 +1212,185 @@ function ProfileView({
       <p className="text-center text-xs text-muted-foreground">
         {ENCOURAGEMENTS[0]}
       </p>
+    </div>
+  );
+}
+
+/* ----------------------------- Settings ----------------------------- */
+
+function SettingsView({
+  celebration,
+  onChange,
+  onPreview,
+  onBack,
+}: {
+  celebration: string;
+  onChange: (id: string) => void;
+  onPreview: () => void;
+  onBack: () => void;
+}) {
+  const selected = celebrationById(celebration);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="icon-sm" aria-label="Back to profile" onClick={onBack}>
+          <ChevronLeft className="h-4 w-4" />
+        </Button>
+        <div>
+          <h1 className="text-xl font-semibold">Celebration settings</h1>
+          <p className="text-sm text-muted-foreground">Pick the GIF or animation that plays when you post.</p>
+        </div>
+      </div>
+
+      <Card>
+        <CardContent className="flex items-center gap-4 p-4">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-rose-100 to-violet-100">
+            {selected.kind === "gif" && selected.url ? (
+              <img src={selected.url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <Heart className="h-7 w-7 fill-rose-400 text-rose-400" />
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">{selected.label}</p>
+            <p className="text-xs text-muted-foreground">
+              This shows full-screen the moment your post is shared.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={onPreview}>
+            <Play className="h-4 w-4" /> Preview
+          </Button>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {CELEBRATION_OPTIONS.map((option) => {
+          const active = option.id === celebration;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => onChange(option.id)}
+              className={
+                "overflow-hidden rounded-xl border text-left transition-all " +
+                (active
+                  ? "border-primary ring-2 ring-primary/40"
+                  : "border-border hover:border-primary/40")
+              }
+            >
+              <div className="flex h-24 items-center justify-center overflow-hidden bg-gradient-to-br from-rose-50 to-violet-50">
+                {option.kind === "gif" && option.url ? (
+                  <img src={option.url} alt={option.label} className="h-full w-full object-cover" />
+                ) : (
+                  <Heart className="h-6 w-6 fill-rose-400 text-rose-400" />
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-1 p-2">
+                <span className="truncate text-xs font-medium">{option.label}</span>
+                {active && <span className="shrink-0 text-[10px] font-semibold text-primary">On</span>}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+        You earn {LOVE_POINTS_PER_POST} love points every time you share a post, and your chosen
+        celebration plays on screen.
+      </p>
+    </div>
+  );
+}
+
+/* ----------------------------- Celebration overlay ----------------------------- */
+
+function CelebrationOverlay({ option }: { option: CelebrationOption }) {
+  const style = option.kind === "gif" ? "hearts" : option.id;
+
+  const particles = useMemo(() => {
+    const count = style === "confetti" ? 44 : style === "sparkles" ? 30 : style === "love-rain" ? 30 : 24;
+    return Array.from({ length: count }, (_, index) => ({
+      id: index,
+      left: Math.random() * 100,
+      top: Math.random() * 90,
+      delay: Math.random() * 1.4,
+      duration: 2.4 + Math.random() * 1.8,
+      size: 12 + Math.random() * 22,
+      rotate: Math.random() * 360,
+    }));
+  }, [style]);
+
+  const confettiColors = ["#f472b6", "#c084fc", "#fbbf24", "#60a5fa", "#34d399"];
+
+  return (
+    <div className="lc-overlay" aria-hidden="true">
+      {particles.map((particle) => {
+        if (style === "confetti") {
+          return (
+            <span
+              key={particle.id}
+              className="lc-particle"
+              style={{
+                left: `${particle.left}%`,
+                width: `${particle.size * 0.4}px`,
+                height: `${particle.size}px`,
+                borderRadius: "2px",
+                background: confettiColors[particle.id % confettiColors.length],
+                transform: `rotate(${particle.rotate}deg)`,
+                animation: `lc-confetti-fall ${particle.duration}s linear ${particle.delay}s infinite`,
+              }}
+            />
+          );
+        }
+        if (style === "sparkles") {
+          return (
+            <span
+              key={particle.id}
+              className="lc-particle"
+              style={{
+                left: `${particle.left}%`,
+                top: `${particle.top}%`,
+                bottom: "auto",
+                animation: `lc-sparkle ${particle.duration}s ease-in-out ${particle.delay}s infinite`,
+              }}
+            >
+              <Sparkles className="text-amber-300" style={{ width: particle.size, height: particle.size }} />
+            </span>
+          );
+        }
+        return (
+          <span
+            key={particle.id}
+            className="lc-particle"
+            style={{
+              left: `${particle.left}%`,
+              animation: `lc-heart-float ${particle.duration}s ease-in ${particle.delay}s infinite`,
+            }}
+          >
+            <Heart
+              className="fill-rose-400 text-rose-400"
+              style={{ width: particle.size, height: particle.size }}
+            />
+          </span>
+        );
+      })}
+
+      {option.kind === "gif" && option.url && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <img
+            src={option.url}
+            alt={option.label}
+            className="lc-pop max-h-[40vh] max-w-[80vw] rounded-2xl shadow-2xl"
+          />
+        </div>
+      )}
+
+      <div className="absolute inset-x-0 top-24 flex justify-center">
+        <div className="lc-badge flex items-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-sm font-semibold text-rose-500 shadow-xl ring-1 ring-rose-200">
+          <Gift className="h-4 w-4" /> +{LOVE_POINTS_PER_POST} love points
+        </div>
+      </div>
     </div>
   );
 }
